@@ -7,13 +7,17 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(255) UNIQUE NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   name VARCHAR(100) NOT NULL,
-  role ENUM('alumni','student') NOT NULL DEFAULT 'student',
+  role ENUM('alumni','student','admin') NOT NULL DEFAULT 'student',
   graduation_year INT,
   major VARCHAR(100),
   company VARCHAR(100),
   position VARCHAR(100),
   bio TEXT,
   skills TEXT,
+  -- Student specific fields
+  cgpa DECIMAL(3,2),
+  reservation_category VARCHAR(50),
+  is_lateral_entry BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -30,7 +34,7 @@ CREATE TABLE IF NOT EXISTS opportunities (
   posted_by INT,
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (posted_by) REFERENCES users(id)
+  FOREIGN KEY (posted_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- Scholarships
@@ -41,10 +45,18 @@ CREATE TABLE IF NOT EXISTS scholarships (
   amount DECIMAL(10,2),
   deadline DATE,
   requirements TEXT,
+  -- Eligibility criteria
+  min_cgpa DECIMAL(3,2),
+  reservation_category VARCHAR(50), -- General, OBC, SC, ST, EWS, etc.
+  lateral_entry_allowed BOOLEAN DEFAULT TRUE,
+  eligible_years TEXT, -- JSON array of eligible years: ["2024", "2025"]
+  eligible_majors TEXT, -- JSON array of majors
+  other_criteria TEXT,
   posted_by INT,
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (posted_by) REFERENCES users(id)
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (posted_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- Mentorship requests
@@ -56,8 +68,8 @@ CREATE TABLE IF NOT EXISTS mentorship_requests (
   message TEXT,
   status ENUM('pending','accepted','rejected','completed') DEFAULT 'pending',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (student_id) REFERENCES users(id),
-  FOREIGN KEY (mentor_id) REFERENCES users(id)
+  FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (mentor_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- Applications for jobs/scholarships
@@ -70,10 +82,12 @@ CREATE TABLE IF NOT EXISTS applications (
   status ENUM('submitted','under_review','accepted','rejected') DEFAULT 'submitted',
   cover_letter TEXT,
   resume_url VARCHAR(500),
+  -- Scholarship application specific fields
+  document_urls TEXT, -- JSON array of uploaded document URLs
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (applicant_id) REFERENCES users(id),
-  FOREIGN KEY (opportunity_id) REFERENCES opportunities(id),
-  FOREIGN KEY (scholarship_id) REFERENCES scholarships(id)
+  FOREIGN KEY (applicant_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (opportunity_id) REFERENCES opportunities(id) ON DELETE CASCADE,
+  FOREIGN KEY (scholarship_id) REFERENCES scholarships(id) ON DELETE CASCADE
 );
 
 -- Messages between users
@@ -85,8 +99,8 @@ CREATE TABLE IF NOT EXISTS messages (
   content TEXT NOT NULL,
   is_read BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (sender_id) REFERENCES users(id),
-  FOREIGN KEY (receiver_id) REFERENCES users(id)
+  FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- Success stories
@@ -98,7 +112,7 @@ CREATE TABLE IF NOT EXISTS stories (
   category VARCHAR(100),
   is_featured BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (author_id) REFERENCES users(id)
+  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- Insert demo data

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import apiUrl from '../utils/api'
 
 export default function Stories() {
   const [stories, setStories] = useState([])
@@ -12,7 +13,7 @@ export default function Stories() {
   const user = JSON.parse(localStorage.getItem('user') || '{}')
 
   useEffect(() => {
-    fetch('/api/stories')
+    fetch(apiUrl('/api/stories'))
       .then(r => r.json())
       .then(setStories)
       .catch(() => setStories([]))
@@ -28,7 +29,7 @@ export default function Stories() {
 
     try {
       const token = localStorage.getItem('token')
-      const response = await fetch('/api/stories', {
+      const response = await fetch(apiUrl('/api/stories'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -42,7 +43,7 @@ export default function Stories() {
         setShowStoryForm(false)
         setNewStory({ title: '', content: '', category: 'career' })
         // Refresh stories
-        fetch('/api/stories').then(r => r.json()).then(setStories)
+        fetch(apiUrl('/api/stories')).then(r => r.json()).then(setStories)
       } else {
         const error = await response.json()
         alert('Error: ' + (error.error || 'Failed to share story'))

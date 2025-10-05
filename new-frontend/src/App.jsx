@@ -1,9 +1,13 @@
-﻿import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import Home from './pages/Home'
 import Mentorship from './pages/Mentorship'
 import Opportunities from './pages/Opportunities'
 import Stories from './pages/Stories'
+import Scholarships from './pages/Scholarships'
+import Admin from './pages/Admin'
+import AdminStudents from './pages/AdminStudents'
+import AdminAlumni from './pages/AdminAlumni'
 import Login from './pages/Login'
 
 function Sidebar() {
@@ -14,8 +18,18 @@ function Sidebar() {
     { path: '/', label: 'Dashboard', icon: '🏠' },
     { path: '/opportunities', label: 'Opportunities', icon: '💼' },
     { path: '/mentorship', label: 'Mentorship', icon: '🤝' },
+    { path: '/scholarships', label: 'Scholarships', icon: '🎓' },
     { path: '/stories', label: 'Stories', icon: '📖' }
   ]
+
+  // Add Admin links only for admin users
+  if (user.role === 'admin') {
+    navItems.push(
+      { path: '/admin/students', label: 'Students', icon: '👨‍🎓' },
+      { path: '/admin/alumni', label: 'Alumni', icon: '👨‍💼' },
+      { path: '/admin', label: 'Admin Panel', icon: '🛡️' }
+    )
+  }
 
   return (
     <div className="sidebar">
@@ -80,6 +94,16 @@ function Header() {
   )
 }
 
+function ProtectedRoute({ children, allowedRoles }) {
+  const user = JSON.parse(localStorage.getItem('user') || '{}')
+  
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />
+  }
+  
+  return children
+}
+
 function ProtectedApp() {
   return (
     <div className="main-layout">
@@ -90,7 +114,23 @@ function ProtectedApp() {
           <Route path="/" element={<Home />} />
           <Route path="/mentorship" element={<Mentorship />} />
           <Route path="/opportunities" element={<Opportunities />} />
+          <Route path="/scholarships" element={<Scholarships />} />
           <Route path="/stories" element={<Stories />} />
+          <Route path="/admin" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <Admin />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/students" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminStudents />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/alumni" element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AdminAlumni />
+            </ProtectedRoute>
+          } />
         </Routes>
       </div>
     </div>

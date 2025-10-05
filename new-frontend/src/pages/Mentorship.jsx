@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import apiUrl from '../utils/api'
 
 export default function Mentorship() {
   const [requests, setRequests] = useState([])
@@ -14,8 +15,8 @@ export default function Mentorship() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/mentorship/').then(r => r.json()).catch(() => []),
-      fetch('/api/users/alumni').then(r => r.json()).catch(() => [])
+      fetch(apiUrl('/api/mentorship/')).then(r => r.json()).catch(() => []),
+      fetch(apiUrl('/api/users/alumni')).then(r => r.json()).catch(() => [])
     ]).then(([mentorshipRequests, alumniList]) => {
       setRequests(mentorshipRequests)
       setAlumni(alumniList)
@@ -32,7 +33,7 @@ export default function Mentorship() {
 
     try {
       const token = localStorage.getItem('token')
-      const response = await fetch('/api/mentorship/request', {
+      const response = await fetch(apiUrl('/api/mentorship/request'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -46,7 +47,7 @@ export default function Mentorship() {
         setShowRequestForm(false)
         setNewRequest({ mentor_id: '', subject: '', message: '' })
         // Refresh requests
-        fetch('/api/mentorship/').then(r => r.json()).then(setRequests)
+        fetch(apiUrl('/api/mentorship/')).then(r => r.json()).then(setRequests)
       } else {
         const error = await response.json()
         alert('Error: ' + (error.error || 'Failed to submit request'))
@@ -71,7 +72,7 @@ export default function Mentorship() {
       if (response.ok) {
         alert(`Request ${status} successfully!`)
         // Refresh requests
-        fetch('/api/mentorship/').then(r => r.json()).then(setRequests)
+        fetch(apiUrl('/api/mentorship/')).then(r => r.json()).then(setRequests)
       } else {
         const error = await response.json()
         alert('Error: ' + (error.error || 'Failed to update request'))

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import apiUrl from '../utils/api'
 
 export default function Opportunities() {
   const [items, setItems] = useState([])
@@ -7,7 +8,7 @@ export default function Opportunities() {
   const user = JSON.parse(localStorage.getItem('user') || '{}')
 
   useEffect(() => {
-    fetch('/api/opportunities')
+    fetch(apiUrl('/api/opportunities'))
       .then(r => r.json())
       .then(setItems)
       .catch(() => setItems([]))
@@ -27,7 +28,7 @@ export default function Opportunities() {
 
     try {
       const token = localStorage.getItem('token')
-      const response = await fetch('/api/applications', {
+      const response = await fetch(apiUrl('/api/applications'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

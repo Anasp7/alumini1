@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required
 from ..models import get_engine
+from ..auth_helpers import get_current_user
 from sqlalchemy import text
 
 bp = Blueprint("stories", __name__)
@@ -40,7 +41,10 @@ def list_stories():
 @bp.post("/")
 @jwt_required()
 def create_story():
-    current_user = get_jwt_identity()
+    current_user = get_current_user()
+    if not current_user:
+        return jsonify({"error": "User not found"}), 404
+        
     data = request.get_json()
     
     title = data.get("title")

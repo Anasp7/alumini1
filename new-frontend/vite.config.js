@@ -5,12 +5,14 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    host: true,
+    host: '0.0.0.0',
     proxy: {
       '/api': {
-        target: 'http://backend:5000',
+        // Prefer env override; fallback to Docker service name
+        target: process.env.VITE_BACKEND_URL || 'http://backend:5000',
         changeOrigin: true,
         secure: false,
+        ws: true,
       },
     },
   },

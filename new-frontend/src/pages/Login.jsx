@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState('');
@@ -140,6 +140,7 @@ export default function Login({ onLoginSuccess }) {
 
         <div className="demo-accounts">
           <div className="demo-title">Demo Accounts</div>
+          <div className="demo-account">🛡️ Admin: admin@alumni.local / ChangeMe123!</div>
           <div className="demo-account">👨‍💼 Alumni: alice@alumni.edu / password123</div>
           <div className="demo-account">👨‍🎓 Student: sarah@student.edu / password123</div>
         </div>
